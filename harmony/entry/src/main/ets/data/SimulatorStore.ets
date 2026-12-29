@@ -33,9 +33,11 @@ export class SimulatorStore {
     this.history = new LogRepository(`${context.filesDir}/history.json`);
     this.schemes = new CardSchemeStore(context);
     this.schemes.setCardsProvider((): CardScript[] => this.cards());
-    // 模拟状态属于当前详情会话，进程重启不能恢复上次的启动状态。
-    this.store.deleteSync('enabled');
-    this.store.flushSync();
+    // 模拟状态仅属于当前详情会话，只有旧版遗留的开关需要清理。
+    if (this.store.hasSync('enabled')) {
+      this.store.deleteSync('enabled');
+      this.store.flushSync();
+    }
     if (this.repository.readError.length > 0) {
       this.log('错误', this.repository.readError);
     }
